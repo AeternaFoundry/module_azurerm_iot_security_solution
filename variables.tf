@@ -78,6 +78,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iot_security_solutions : (
+        can(regex("^([-a-zA-Z0-9_.])+$", v.name))
+      )
+    ])
+    error_message = "can only contain letter, digit, '-', '.' or '_'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iot_security_solutions : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -102,10 +110,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iot_security_solutions : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iot_security_solutions : (
         length(v.display_name) > 0
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iot_security_solutions : (
+        v.additional_workspace == null || alltrue([for item in v.additional_workspace : (alltrue([for x in item.data_types : contains(["Alerts", "RawEvents"], x)]))])
+      )
+    ])
+    error_message = "must be one of: Alerts, RawEvents"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iot_security_solutions : (
+        v.disabled_data_sources == null || (alltrue([for x in v.disabled_data_sources : contains(["TwinData"], x)]))
+      )
+    ])
+    error_message = "must be one of: TwinData"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iot_security_solutions : (
+        v.events_to_export == null || (alltrue([for x in v.events_to_export : contains(["RawEvents"], x)]))
+      )
+    ])
+    error_message = "must be one of: RawEvents"
   }
   validation {
     condition = alltrue([
@@ -123,6 +163,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
