@@ -44,5 +44,15 @@ resource "azurerm_iot_security_solution" "iot_security_solutions" {
       vulnerable_tls_cipher_suite      = recommendations.value.vulnerable_tls_cipher_suite
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

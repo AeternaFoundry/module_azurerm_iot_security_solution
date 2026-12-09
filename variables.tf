@@ -36,6 +36,11 @@ Optional:
         - privileged_docker_options (optional)
         - shared_credentials (optional)
         - vulnerable_tls_cipher_suite (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -73,6 +78,12 @@ EOT
       privileged_docker_options        = optional(bool)
       shared_credentials               = optional(bool)
       vulnerable_tls_cipher_suite      = optional(bool)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
