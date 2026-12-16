@@ -129,6 +129,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iot_security_solutions : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iot_security_solutions : (
         length(v.display_name) > 0
       )
     ])
@@ -140,7 +148,15 @@ EOT
         v.additional_workspace == null || alltrue([for item in v.additional_workspace : (alltrue([for x in item.data_types : contains(["Alerts", "RawEvents"], x)]))])
       )
     ])
-    error_message = "must be one of: Alerts, RawEvents"
+    error_message = "must be one of: \"Alerts\", \"RawEvents\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iot_security_solutions : (
+        v.additional_workspace == null || alltrue([for item in v.additional_workspace : (can(regex("^(/[^/]+/[^/]+)+$", item.workspace_id)))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -148,7 +164,15 @@ EOT
         v.disabled_data_sources == null || (alltrue([for x in v.disabled_data_sources : contains(["TwinData"], x)]))
       )
     ])
-    error_message = "must be one of: TwinData"
+    error_message = "must be one of: \"TwinData\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iot_security_solutions : (
+        v.log_analytics_workspace_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.log_analytics_workspace_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -156,7 +180,7 @@ EOT
         v.events_to_export == null || (alltrue([for x in v.events_to_export : contains(["RawEvents"], x)]))
       )
     ])
-    error_message = "must be one of: RawEvents"
+    error_message = "must be one of: \"RawEvents\""
   }
   validation {
     condition = alltrue([
@@ -174,6 +198,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
